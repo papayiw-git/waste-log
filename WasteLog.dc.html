@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thai+2:wght@500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#EAE0CD;font-family:'Sarabun',system-ui,sans-serif;color:#2B2620}
+  ::selection{background:#B0472C;color:#fff}
+  .wl-scroll{scrollbar-width:thin;scrollbar-color:#D8CCB4 transparent}
+  .wl-scroll::-webkit-scrollbar{width:6px;height:6px}
+  .wl-scroll::-webkit-scrollbar-thumb{background:#D8CCB4;border-radius:8px}
+  input,button,textarea{font-family:inherit}
+  input:focus,textarea:focus{outline:none}
+  @keyframes wl-toast{0%{transform:transl(-50%,16px);opacity:0}12%{transform:translate(-50%,0);opacity:1}88%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-8px);opacity:0}}
+  @keyframes wl-rise{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+  @keyframes wl-grow{from{transform:scaleY(.2);opacity:.4}to{transform:scaleY(1);opacity:1}}
+  @keyframes wl-pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</helmet>
+
+<div ref="{{ rootRef }}" style="min-height:100vh;padding:26px 18px 60px;display:flex;flex-direction:column;align-items:center;background:radial-gradient(120% 80% at 50% -10%, #F3EBD9 0%, #EAE0CD 60%);">
+
+  <!-- ============ PAGE HEADER / CONTROLS ============ -->
+  <sc-if value="{{ showChrome }}" hint-placeholder-val="{{ true }}">
+  <div style="width:100%;max-width:980px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:44px;height:44px;border-radius:13px;background:#B0472C;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(176,71,44,.32);">{{ logoIcon }}</div>
+      <div>
+        <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:20px;line-height:1.45;color:#2B2620;">{{ brand }}</div>
+        <div style="font-size:12.5px;line-height:1.5;color:#8A7F6B;">{{ tagline }}</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="display:flex;background:#FFFCF5;border:1px solid #E3D8C2;border-radius:11px;padding:3px;gap:2px;">
+        <button onClick="{{ setViewMobile }}" style="{{ tabMobileStyle }}" aria-label="Mobile view">{{ phoneIcon }}<span>{{ t_mobile }}</span></button>
+        <button onClick="{{ setViewDesktop }}" style="{{ tabDesktopStyle }}" aria-label="Desktop view">{{ deskIcon }}<span>{{ t_desktop }}</span></button>
+      </div>
+      <button onClick="{{ toggleLang }}" style="display:flex;align-items:center;gap:7px;background:#FFFCF5;border:1px solid #E3D8C2;border-radius:11px;padding:9px 13px;font-weight:600;font-size:13px;color:#2B2620;cursor:pointer;" aria-label="Switch language">{{ globeIcon }}<span>{{ langLabel }}</span></button>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ============ MOBILE OWNER APP ============ -->
+  <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ true }}">
+  <div style="position:relative;width:392px;height:812px;background:#1E1A15;border-radius:50px;padding:11px;box-shadow:0 30px 70px -20px rgba(60,40,20,.45),0 0 0 2px #2E2820;animation:wl-pop .35s ease;">
+    <div class="wl-scroll" style="position:relative;width:100%;height:100%;background:#FBF5E9;border-radius:40px;overflow-y:auto;overflow-x:hidden;">
+      <div style="position:absolute;top:9px;left:50%;transform:translateX(-50%);width:118px;height:28px;background:#1E1A15;border-radius:18px;z-index:40;"></div>
+
+      <!-- status bar -->
+      <div style="position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:13px 26px 7px;background:#FBF5E9;">
+        <span style="font-weight:600;font-size:13px;color:#2B2620;">{{ clock }}</span>
+        <span style="display:flex;gap:5px;align-items:center;">{{ signalIcon }}{{ batteryIcon }}</span>
+      </div>
+
+      <!-- app top bar -->
+      <div style="position:sticky;top:40px;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:6px 20px 12px;background:linear-gradient(#FBF5E9 78%,rgba(251,245,233,0));">
+        <div>
+          <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:19px;line-height:1.45;color:#2B2620;">{{ screenTitle }}</div>
+          <div style="font-size:12px;color:#9A8F7B;line-height:1.5;">{{ todayDateText }}</div>
+        </div>
+        <button onClick="{{ openMenu }}" style="width:38px;height:38px;border-radius:11px;border:1px solid #E8DEC9;background:#FFFCF5;display:flex;align-items:center;justify-content:center;cursor:pointer;" aria-label="{{ t_settings }}">{{ menuIcon }}</button>
+      </div>
+
+      <div style="padding:4px 18px 110px;">
+
+        <!-- ---------- HOME ---------- -->
+        <sc-if value="{{ showHome }}" hint-placeholder-val="{{ true }}">
+        <div style="animation:wl-rise .3s ease;">
+          <div style="position:relative;border-radius:22px;padding:20px 20px 18px;background:linear-gradient(155deg,#B0472C,#8F3A22);color:#FFF6EE;overflow:hidden;box-shadow:0 14px 30px -12px rgba(143,58,34,.55);">
+            <div style="position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.07);"></div>
+            <div style="position:absolute;right:24px;bottom:-40px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.05);"></div>
+            <div style="font-size:13px;opacity:.9;line-height:1.5;">{{ t_todayWasted }}</div>
+            <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:800;font-size:42px;line-height:1.15;margin:2px 0 4px;">{{ todayValueText }}</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;background:rgba(255,255,255,.16);padding:4px 9px;border-radius:20px;">{{ trendIcon }}{{ trendText }}</span>
+              <span style="font-size:12.5px;opacity:.9;">{{ todayCountText }}</span>
+            </div>
+          </div>
+
+          <button onClick="{{ goLog }}" style="width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:9px;background:#5C7A4C;color:#fff;border:none;border-radius:16px;padding:16px;font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:16px;cursor:pointer;box-shadow:0 10px 22px -10px rgba(92,122,76,.7);">{{ plusIcon }}{{ t_logWaste }}</button>
+
+          <!-- top item insight -->
+          <sc-if value="{{ hasTopItem }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:16px;border:1px solid #EFE5D2;border-radius:18px;padding:15px 16px;background:#FFFCF5;display:flex;gap:13px;align-items:flex-start;">
+            <div style="flex:none;width:42px;height:42px;border-radius:12px;background:#FBEEDB;display:flex;align-items:center;justify-content:center;color:#C2872C;">{{ alertIcon }}</div>
+            <div style="min-width:0;">
+              <div style="font-size:11.5px;font-weight:600;letter-spacing:.04em;color:#C2872C;text-transform:uppercase;line-height:1.5;">{{ t_topItemLabel }}</div>
+              <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:16px;line-height:1.5;color:#2B2620;">{{ topItemName }}</div>
+              <div style="font-size:12.5px;color:#7C7260;line-height:1.7;">{{ topItemSub }}</div>
+            </div>
+          </div>
+          </sc-if>
+
+          <!-- weekly trend -->
+          <div style="margin-top:16px;border:1px solid #EFE5D2;border-radius:18px;padding:16px;background:#FFFCF5;">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;">
+              <span style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:15px;color:#2B2620;">{{ t_thisWeek }}</span>
+              <span style="font-size:13px;font-weight:600;color:#B0472C;">{{ weekValueText }}</span>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:7px;height:96px;">
+              <sc-for list="{{ weekBars }}" as="bar" hint-placeholder-count="7">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;">
+                  <div style="width:100%;border-radius:7px 7px 4px 4px;transition:height .4s;background:{{ bar.color }};height:{{ bar.h }};min-height:5px;transform-origin:bottom;animation:wl-grow .5s ease;"></div>
+                  <span style="font-size:10.5px;color:{{ bar.labelColor }};font-weight:{{ bar.labelWeight }};">{{ bar.label }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <!-- today's records -->
+          <div style="margin-top:20px;display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:16px;color:#2B2620;">{{ t_todayRecords }}</span>
+            <button onClick="{{ goSummary }}" style="background:none;border:none;font-size:13px;font-weight:600;color:#5C7A4C;cursor:pointer;padding:4px;">{{ t_viewAll }}</button>
+          </div>
+          <sc-if value="{{ hasTodayRecords }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px;">
+            <sc-for list="{{ todayRecords }}" as="e" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;gap:12px;border:1px solid #EFE5D2;border-radius:16px;padding:11px 12px;background:#FFFCF5;animation:wl-rise .3s ease;">
+                <div style="position:relative;flex:none;">
+                  <img src="{{ e.photo }}" alt="{{ e.name }}" loading="lazy" style="width:46px;height:46px;border-radius:12px;object-fit:cover;background:#EFE5D2;display:block;" />
+                  <span style="position:absolute;bottom:-3px;right:-3px;width:19px;height:19px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:{{ e.tintBg }};color:{{ e.tint }};border:2px solid #FFFCF5;">{{ e.reasonIcon }}</span>
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:600;font-size:14.5px;line-height:1.55;color:#2B2620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ e.name }}</div>
+                  <div style="font-size:12px;color:#9A8F7B;line-height:1.6;">{{ e.metaText }}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:700;font-size:14.5px;color:#B0472C;line-height:1.5;">{{ e.valueText }}</div>
+                  <button onClick="{{ e.onDelete }}" style="background:none;border:none;color:#C4B9A4;cursor:pointer;padding:2px;" aria-label="{{ t_delete }}">{{ trashIcon }}</button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          </sc-if>
+          <sc-if value="{{ noTodayRecords }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:10px;border:1px dashed #DCD0B8;border-radius:16px;padding:22px 16px;text-align:center;background:#FCF8EE;">
+            <div style="color:#C4B9A4;display:flex;justify-content:center;margin-bottom:8px;">{{ inboxIcon }}</div>
+            <div style="font-size:13.5px;color:#9A8F7B;line-height:1.8;">{{ t_noTodayRecords }}</div>
+          </div>
+          </sc-if>
+        </div>
+        </sc-if>
+
+        <!-- ---------- LOG ---------- -->
+        <sc-if value="{{ showLog }}" hint-placeholder-val="{{ true }}">
+        <div style="animation:wl-rise .3s ease;">
+          <label style="display:block;font-weight:600;font-size:13.5px;color:#5A5142;margin-bottom:7px;line-height:1.6;">{{ t_itemName }}</label>
+          <input value="{{ form.item }}" onChange="{{ onItem }}" onInput="{{ onItem }}" placeholder="{{ t_itemPlaceholder }}" style="{{ inputItemStyle }}" />
+          <sc-if value="{{ errItem }}" hint-placeholder-val="{{ false }}"><div style="color:#B0472C;font-size:12px;margin-top:5px;line-height:1.6;">{{ t_errItem }}</div></sc-if>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;">
+            <sc-for list="{{ quickItems }}" as="q" hint-placeholder-count="4">
+              <button onClick="{{ q.onPick }}" style="border:1px solid #E3D8C2;background:#FFFCF5;color:#6F6657;border-radius:20px;padding:6px 12px;font-size:12.5px;cursor:pointer;">{{ q.label }}</button>
+            </sc-for>
+          </div>
+
+          <label style="display:block;font-weight:600;font-size:13.5px;color:#5A5142;margin:18px 0 8px;line-height:1.6;">{{ t_category }}</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <sc-for list="{{ categoryOpts }}" as="c" hint-placeholder-count="4">
+              <button onClick="{{ c.onPick }}" style="{{ c.style }}">{{ c.icon }}<span>{{ c.label }}</span></button>
+            </sc-for>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:18px;">
+            <div style="flex:1;">
+              <label style="display:block;font-weight:600;font-size:13.5px;color:#5A5142;margin-bottom:8px;line-height:1.6;">{{ t_qty }}</label>
+              <input value="{{ form.qty }}" onChange="{{ onQty }}" onInput="{{ onQty }}" inputmode="decimal" placeholder="0" style="{{ inputQtyStyle }}" />
+            </div>
+            <div style="flex:1.4;">
+              <label style="display:block;font-weight:600;font-size:13.5px;color:#5A5142;margin-bottom:8px;line-height:1.6;">{{ t_unit }}</label>
+              <div class="wl-scroll" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;">
+                <sc-for list="{{ unitOpts }}" as="u" hint-placeholder-count="5">
+                  <button onClick="{{ u.onPick }}" style="{{ u.style }}">{{ u.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <label style="display:block;font-weight:600;font-size:13.5px;color:#5A5142;margin:18px 0 8px;line-height:1.6;">{{ t_costPerUnit }}</label>
+          <div style="position:relative;">
+            <span style="position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#9A8F7B;font-weight:600;">฿</span>
+            <input value="{{ form.cost }}" onChange="{{ onCost }}" onInput="{{ onCost }}" inputmode="decimal" placeholder="0" style="{{ inputCostStyle }}" />
+          </div>
+          <sc-if value="{{ showTotalPreview }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:9px;display:flex;align-items:center;justify-content:space-between;background:#F4EEDF;border-radius:12px;padding:11px 14px;">
+            <span style="font-size:13px;color:#7C7260;line-height:1.6;">{{ t_estTotal }}</span>
+            <span style="font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:18px;color:#B0472C;">{{ totalPreviewText }}</span>
+          </div>
+          </sc-if>
+
+          <label style="display:block;font-weight:600;font-size:13.5px;color:#5A5142;margin:18px 0 8px;line-height:1.6;">{{ t_reason }}</label>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <sc-for list="{{ reasonOpts }}" as="r" hint-placeholder-count="6">
+              <button onClick="{{ r.onPick }}" style="{{ r.style }}">
+                <span style="flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:{{ r.tintBg }};color:{{ r.tint }};">{{ r.icon }}</span>
+                <span style="flex:1;text-align:left;font-weight:600;font-size:14px;line-height:1.5;">{{ r.label }}</span>
+                {{ r.check }}
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ errReason }}" hint-placeholder-val="{{ false }}"><div style="color:#B0472C;font-size:12px;margin-top:6px;line-height:1.6;">{{ t_errReason }}</div></sc-if>
+
+          <label style="display:block;font-weight:600;font-size:13.5px;color:#5A5142;margin:18px 0 8px;line-height:1.6;">{{ t_note }}</label>
+          <textarea value="{{ form.note }}" onChange="{{ onNote }}" onInput="{{ onNote }}" placeholder="{{ t_notePlaceholder }}" rows="2" style="width:100%;border:1.5px solid #E3D8C2;background:#FFFCF5;border-radius:14px;padding:12px 15px;font-size:14.5px;color:#2B2620;resize:none;line-height:1.7;"></textarea>
+
+          <div style="margin-top:12px;border:1.5px dashed #DCD0B8;border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px;background:#FCF8EE;cursor:pointer;" onClick="{{ noop }}">
+            <span style="color:#B0A88F;">{{ cameraIcon }}</span>
+            <span style="font-size:13px;color:#9A8F7B;line-height:1.6;">{{ t_attachPhoto }}</span>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:20px;">
+            <button onClick="{{ goHome }}" style="flex:none;padding:15px 18px;border-radius:15px;border:1.5px solid #E3D8C2;background:#FFFCF5;color:#6F6657;font-weight:600;font-size:15px;cursor:pointer;">{{ t_cancel }}</button>
+            <button onClick="{{ saveEntry }}" style="flex:1;padding:15px;border-radius:15px;border:none;background:#B0472C;color:#fff;font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:16px;cursor:pointer;box-shadow:0 10px 22px -10px rgba(176,71,44,.7);display:flex;align-items:center;justify-content:center;gap:8px;">{{ checkIcon }}{{ t_save }}</button>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ---------- SUMMARY ---------- -->
+        <sc-if value="{{ showSummary }}" hint-placeholder-val="{{ true }}">
+        <div style="animation:wl-rise .3s ease;">
+          <div style="display:flex;background:#F4EEDF;border-radius:13px;padding:4px;gap:3px;margin-bottom:16px;">
+            <sc-for list="{{ periodOpts }}" as="p" hint-placeholder-count="3">
+              <button onClick="{{ p.onPick }}" style="{{ p.style }}">{{ p.label }}</button>
+            </sc-for>
+          </div>
+
+          <div style="border-radius:20px;padding:20px;background:linear-gradient(155deg,#46603A,#5C7A4C);color:#F4F8EF;box-shadow:0 14px 30px -14px rgba(70,96,58,.6);">
+            <div style="font-size:13px;opacity:.92;line-height:1.6;">{{ sumPeriodLabel }}</div>
+            <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:800;font-size:40px;line-height:1.2;margin:2px 0 8px;">{{ sumTotalText }}</div>
+            <div style="display:flex;gap:18px;">
+              <div><div style="font-size:11.5px;opacity:.85;line-height:1.5;">{{ t_itemsCount }}</div><div style="font-weight:700;font-size:17px;">{{ sumCountText }}</div></div>
+              <div style="width:1px;background:rgba(255,255,255,.25);"></div>
+              <div><div style="font-size:11.5px;opacity:.85;line-height:1.5;">{{ t_avgPerDay }}</div><div style="font-weight:700;font-size:17px;">{{ sumAvgText }}</div></div>
+            </div>
+          </div>
+
+          <!-- trend -->
+          <sc-if value="{{ showTrend }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:16px;border:1px solid #EFE5D2;border-radius:18px;padding:16px;background:#FFFCF5;">
+            <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:15px;color:#2B2620;margin-bottom:14px;">{{ t_trend }}</div>
+            <div style="display:flex;align-items:flex-end;gap:5px;height:90px;">
+              <sc-for list="{{ trendBars }}" as="bar" hint-placeholder-count="7">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;">
+                  <div style="width:100%;border-radius:5px 5px 3px 3px;background:{{ bar.color }};height:{{ bar.h }};min-height:4px;transform-origin:bottom;animation:wl-grow .5s ease;"></div>
+                  <span style="font-size:9.5px;color:#A89D87;">{{ bar.label }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          </sc-if>
+
+          <!-- top items -->
+          <div style="margin-top:16px;font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:16px;color:#2B2620;">{{ t_topItems }}</div>
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:11px;">
+            <sc-for list="{{ topItems }}" as="it" hint-placeholder-count="5">
+              <div>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                  <span style="flex:none;width:22px;height:22px;border-radius:7px;background:#F4EEDF;color:#9A8F7B;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;">{{ it.rank }}</span>
+                  <span style="flex:1;font-weight:600;font-size:14px;color:#2B2620;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ it.name }}</span>
+                  <span style="font-size:12.5px;color:#9A8F7B;">{{ it.countText }}</span>
+                  <span style="font-weight:700;font-size:14px;color:#B0472C;min-width:62px;text-align:right;">{{ it.valueText }}</span>
+                </div>
+                <div style="height:8px;border-radius:6px;background:#F0E8D6;overflow:hidden;">
+                  <div style="height:100%;border-radius:6px;background:linear-gradient(90deg,#B0472C,#C2872C);width:{{ it.h }};transition:width .5s;"></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <!-- by reason -->
+          <div style="margin-top:22px;font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:16px;color:#2B2620;">{{ t_byReason }}</div>
+          <div style="margin-top:10px;border:1px solid #EFE5D2;border-radius:18px;padding:6px 16px;background:#FFFCF5;">
+            <sc-for list="{{ reasonBreak }}" as="r" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #F2EBDB;">
+                <span style="flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:{{ r.tintBg }};color:{{ r.tint }};">{{ r.icon }}</span>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;line-height:1.5;"><span style="font-weight:600;color:#2B2620;">{{ r.label }}</span><span style="color:#9A8F7B;">{{ r.pctText }}</span></div>
+                  <div style="height:6px;border-radius:4px;background:#F0E8D6;overflow:hidden;"><div style="height:100%;background:{{ r.tint }};width:{{ r.h }};border-radius:4px;transition:width .5s;"></div></div>
+                </div>
+                <span style="font-weight:700;font-size:13.5px;color:#2B2620;min-width:58px;text-align:right;">{{ r.valueText }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <!-- insight -->
+          <div style="margin-top:18px;border-radius:18px;padding:16px;background:#FBEEDB;border:1px solid #F0DDBC;display:flex;gap:12px;align-items:flex-start;">
+            <span style="flex:none;color:#C2872C;">{{ bulbIcon }}</span>
+            <div>
+              <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:14.5px;color:#8A5A14;line-height:1.5;">{{ t_tipTitle }}</div>
+              <div style="font-size:13px;color:#7C6234;line-height:1.85;margin-top:3px;">{{ insightText }}</div>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ---------- EMPTY ---------- -->
+        <sc-if value="{{ showEmpty }}" hint-placeholder-val="{{ true }}">
+        <div style="text-align:center;padding:44px 20px 30px;animation:wl-rise .3s ease;">
+          <div style="position:relative;margin:0 auto 20px;width:200px;height:150px;border-radius:22px;overflow:hidden;box-shadow:0 14px 30px -14px rgba(80,55,30,.4);">
+            <img src="{{ emptyPhoto }}" alt="โต๊ะร้านที่ยังไม่มีบันทึกของเสีย" style="width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9);" />
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,38,32,0) 40%,rgba(43,38,32,.55));"></div>
+            <div style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:46px;height:46px;border-radius:14px;background:rgba(251,245,233,.95);display:flex;align-items:center;justify-content:center;color:#B0472C;">{{ emptyIcon }}</div>
+          </div>
+          <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:20px;color:#2B2620;line-height:1.5;">{{ t_emptyTitle }}</div>
+          <div style="font-size:14px;color:#9A8F7B;line-height:1.85;margin:8px auto 0;max-width:260px;">{{ t_emptyBody }}</div>
+          <button onClick="{{ goLog }}" style="margin-top:20px;display:inline-flex;align-items:center;gap:8px;background:#B0472C;color:#fff;border:none;border-radius:15px;padding:14px 24px;font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:15px;cursor:pointer;">{{ plusIcon }}{{ t_emptyCta }}</button>
+          <div><button onClick="{{ loadSample }}" style="margin-top:14px;background:none;border:none;color:#5C7A4C;font-weight:600;font-size:13.5px;cursor:pointer;">{{ t_loadSample }}</button></div>
+        </div>
+        </sc-if>
+
+        <!-- ---------- ERROR ---------- -->
+        <sc-if value="{{ showError }}" hint-placeholder-val="{{ false }}">
+        <div style="text-align:center;padding:54px 20px 30px;animation:wl-rise .3s ease;">
+          <div style="margin:0 auto 18px;width:96px;height:96px;border-radius:28px;background:#F7E3DC;display:flex;align-items:center;justify-content:center;color:#B0472C;">{{ errorIcon }}</div>
+          <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:21px;color:#2B2620;line-height:1.5;">{{ t_errorTitle }}</div>
+          <div style="font-size:14px;color:#9A8F7B;line-height:1.85;margin:8px auto 0;max-width:264px;">{{ t_errorBody }}</div>
+          <div style="font-size:12px;color:#C4B9A4;margin-top:10px;font-family:monospace;">{{ errorCode }}</div>
+          <button onClick="{{ retry }}" style="margin-top:20px;display:inline-flex;align-items:center;gap:8px;background:#B0472C;color:#fff;border:none;border-radius:15px;padding:14px 26px;font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:15px;cursor:pointer;">{{ retryIcon }}{{ t_retry }}</button>
+        </div>
+        </sc-if>
+
+      </div>
+
+    </div>
+
+    <!-- bottom nav (anchored to phone frame, not the scroll area) -->
+    <sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;left:16px;right:16px;bottom:20px;z-index:35;display:flex;gap:6px;background:rgba(43,38,32,.94);backdrop-filter:blur(8px);border-radius:22px;padding:8px;box-shadow:0 14px 30px -8px rgba(40,28,16,.5);">
+      <button onClick="{{ goHome }}" style="{{ navHomeStyle }}">{{ homeIcon }}<span>{{ t_navHome }}</span></button>
+      <button onClick="{{ goLog }}" style="{{ navLogStyle }}">{{ plusIconSm }}<span>{{ t_navLog }}</span></button>
+      <button onClick="{{ goSummary }}" style="{{ navSummaryStyle }}">{{ chartIcon }}<span>{{ t_navSummary }}</span></button>
+    </div>
+    </sc-if>
+
+    <!-- toast -->
+    <sc-if value="{{ toastVisible }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:50%;bottom:96px;z-index:60;background:#2B2620;color:#FFF6EE;padding:13px 20px;border-radius:14px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:9px;box-shadow:0 12px 28px -8px rgba(0,0,0,.4);animation:wl-toast 2.6s ease forwards;white-space:nowrap;">{{ toastIcon }}{{ toastText }}</div>
+    </sc-if>
+
+    <!-- settings sheet -->
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeMenu }}" style="position:absolute;top:11px;left:11px;right:11px;bottom:11px;z-index:50;background:rgba(30,22,12,.4);border-radius:40px;display:flex;align-items:flex-end;animation:wl-pop .2s ease;overflow:hidden;">
+      <div onClick="{{ stop }}" style="width:100%;background:#FBF5E9;border-radius:28px 28px 40px 40px;padding:14px 22px 40px;">
+        <div style="width:44px;height:5px;border-radius:3px;background:#E0D5BF;margin:0 auto 18px;"></div>
+        <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:21px;line-height:1.5;color:#2B2620;">{{ t_settings }}</div>
+        <div style="font-size:13px;color:#9A8F7B;line-height:1.7;margin:2px 0 20px;">{{ t_settingsSub }}</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <button onClick="{{ toggleLang }}" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1px solid #EFE5D2;background:#FFFCF5;cursor:pointer;text-align:left;">
+            <span style="flex:none;width:44px;height:44px;border-radius:13px;background:#EAF0E4;color:#5C7A4C;display:flex;align-items:center;justify-content:center;">{{ globeIcon }}</span>
+            <span style="flex:1;min-width:0;"><span style="display:block;font-weight:600;font-size:15px;color:#2B2620;line-height:1.5;">{{ t_language }}</span><span style="display:block;font-size:12.5px;color:#9A8F7B;line-height:1.6;">{{ t_langDesc }}</span></span>
+            <span style="flex:none;font-weight:700;font-size:14px;color:#5C7A4C;background:#EAF0E4;padding:6px 12px;border-radius:20px;">{{ langName }}</span>
+          </button>
+          <button onClick="{{ clearData }}" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1px solid #EFE5D2;background:#FFFCF5;cursor:pointer;text-align:left;">
+            <span style="flex:none;width:44px;height:44px;border-radius:13px;background:#F7E3DC;color:#B0472C;display:flex;align-items:center;justify-content:center;">{{ trashIcon }}</span>
+            <span style="flex:1;min-width:0;"><span style="display:block;font-weight:600;font-size:15px;color:#2B2620;line-height:1.5;">{{ t_clearData }}</span><span style="display:block;font-size:12.5px;color:#9A8F7B;line-height:1.6;">{{ t_clearDesc }}</span></span>
+            <span style="flex:none;color:#C9BFAE;">{{ chevronIcon }}</span>
+          </button>
+          <button onClick="{{ simulateError }}" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1px solid #EFE5D2;background:#FFFCF5;cursor:pointer;text-align:left;">
+            <span style="flex:none;width:44px;height:44px;border-radius:13px;background:#FBEEDB;color:#C2872C;display:flex;align-items:center;justify-content:center;">{{ alertIcon }}</span>
+            <span style="flex:1;min-width:0;"><span style="display:block;font-weight:600;font-size:15px;color:#2B2620;line-height:1.5;">{{ t_simError }}</span><span style="display:block;font-size:12.5px;color:#9A8F7B;line-height:1.6;">{{ t_simDesc }}</span></span>
+            <span style="flex:none;color:#C9BFAE;">{{ chevronIcon }}</span>
+          </button>
+        </div>
+        <div style="text-align:center;font-size:11.5px;color:#B8AE9A;margin-top:20px;line-height:1.7;">{{ t_versionText }}</div>
+      </div>
+    </div>
+    </sc-if>
+
+  </div>
+  </sc-if>
+
+  <!-- ============ DESKTOP BACK-OFFICE DASHBOARD (1440) ============ -->
+  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ false }}">
+  <div style="width:100%;max-width:1240px;background:#FFFCF5;border:1px solid #E8DEC9;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px -30px rgba(80,55,30,.4);animation:wl-pop .35s ease;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 30px;border-bottom:1px solid #EFE5D2;background:#FBF5E9;flex-wrap:wrap;gap:14px;">
+      <div>
+        <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:22px;line-height:1.45;color:#2B2620;">{{ d_title }}</div>
+        <div style="font-size:13px;color:#9A8F7B;line-height:1.6;">{{ d_subtitle }}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="display:flex;background:#F4EEDF;border-radius:11px;padding:3px;gap:2px;">
+          <sc-for list="{{ periodOpts }}" as="p" hint-placeholder-count="3">
+            <button onClick="{{ p.onPick }}" style="{{ p.style }}">{{ p.label }}</button>
+          </sc-for>
+        </div>
+        <button onClick="{{ goLog }}" style="display:flex;align-items:center;gap:8px;background:#B0472C;color:#fff;border:none;border-radius:11px;padding:11px 18px;font-weight:600;font-size:14px;cursor:pointer;">{{ plusIconSm2 }}{{ d_logBtn }}</button>
+      </div>
+    </div>
+
+    <div style="padding:26px 30px 34px;">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+        <sc-for list="{{ d_kpis }}" as="k" hint-placeholder-count="4">
+          <div style="border:1px solid #EFE5D2;border-radius:16px;padding:18px;background:{{ k.bg }};">
+            <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px;">
+              <span style="flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:{{ k.iconBg }};color:{{ k.iconColor }};">{{ k.icon }}</span>
+              <span style="font-size:12.5px;color:#8A7F6B;line-height:1.5;">{{ k.label }}</span>
+            </div>
+            <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:800;font-size:27px;line-height:1.2;color:#2B2620;">{{ k.value }}</div>
+            <div style="font-size:12px;color:{{ k.subColor }};line-height:1.7;margin-top:2px;">{{ k.sub }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-top:16px;">
+        <div style="border:1px solid #EFE5D2;border-radius:16px;padding:20px;">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px;">
+            <span style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:16px;color:#2B2620;">{{ t_trend }}</span>
+            <span style="font-size:13px;color:#9A8F7B;">{{ d_trendRange }}</span>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:6px;height:180px;">
+            <sc-for list="{{ d_trendBars }}" as="bar" hint-placeholder-count="7">
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;" title="{{ bar.tip }}">
+                <div style="width:100%;max-width:48px;border-radius:7px 7px 4px 4px;background:{{ bar.color }};height:{{ bar.h }};min-height:5px;transform-origin:bottom;animation:wl-grow .5s ease;"></div>
+                <span style="font-size:10.5px;color:{{ bar.labelColor }};font-weight:{{ bar.labelWeight }};">{{ bar.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="border:1px solid #EFE5D2;border-radius:16px;padding:20px;">
+          <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:16px;color:#2B2620;margin-bottom:16px;">{{ t_byReason }}</div>
+          <sc-for list="{{ reasonBreak }}" as="r" hint-placeholder-count="5">
+            <div style="display:flex;align-items:center;gap:11px;margin-bottom:15px;">
+              <span style="flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:{{ r.tintBg }};color:{{ r.tint }};">{{ r.icon }}</span>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;line-height:1.5;"><span style="font-weight:600;color:#2B2620;">{{ r.label }}</span><span style="font-weight:700;color:#2B2620;">{{ r.valueText }}</span></div>
+                <div style="height:6px;border-radius:4px;background:#F0E8D6;overflow:hidden;"><div style="height:100%;background:{{ r.tint }};width:{{ r.h }};border-radius:4px;transition:width .5s;"></div></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:16px;margin-top:16px;">
+        <div style="border:1px solid #EFE5D2;border-radius:16px;padding:20px;">
+          <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:16px;color:#2B2620;margin-bottom:16px;">{{ t_topItems }}</div>
+          <sc-for list="{{ topItems }}" as="it" hint-placeholder-count="5">
+            <div style="margin-bottom:13px;">
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
+                <span style="flex:none;width:22px;height:22px;border-radius:7px;background:#F4EEDF;color:#9A8F7B;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;">{{ it.rank }}</span>
+                <span style="flex:1;font-weight:600;font-size:13.5px;color:#2B2620;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ it.name }}</span>
+                <span style="font-size:12px;color:#9A8F7B;">{{ it.countText }}</span>
+                <span style="font-weight:700;font-size:13.5px;color:#B0472C;min-width:60px;text-align:right;">{{ it.valueText }}</span>
+              </div>
+              <div style="height:7px;border-radius:5px;background:#F0E8D6;overflow:hidden;"><div style="height:100%;border-radius:5px;background:linear-gradient(90deg,#B0472C,#C2872C);width:{{ it.h }};transition:width .5s;"></div></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="border:1px solid #EFE5D2;border-radius:16px;overflow:hidden;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;">
+            <span style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:16px;color:#2B2620;">{{ d_recentTitle }}</span>
+            <span style="font-size:12.5px;color:#9A8F7B;">{{ d_recentCount }}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr .5fr;padding:8px 20px;background:#FBF5E9;border-top:1px solid #EFE5D2;border-bottom:1px solid #EFE5D2;font-size:11.5px;font-weight:600;color:#9A8F7B;letter-spacing:.02em;">
+            <span>{{ d_colItem }}</span><span>{{ d_colReason }}</span><span>{{ d_colTime }}</span><span style="text-align:right;">{{ d_colValue }}</span><span></span>
+          </div>
+          <div class="wl-scroll" style="max-height:250px;overflow-y:auto;">
+            <sc-for list="{{ d_recentRows }}" as="row" hint-placeholder-count="8">
+              <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr .5fr;align-items:center;padding:11px 20px;border-bottom:1px solid #F2EBDB;font-size:13px;">
+                <div style="min-width:0;display:flex;align-items:center;gap:10px;">
+                  <img src="{{ row.photo }}" alt="{{ row.name }}" loading="lazy" style="flex:none;width:32px;height:32px;border-radius:8px;object-fit:cover;background:#EFE5D2;display:block;" />
+                  <div style="min-width:0;">
+                    <div style="font-weight:600;color:#2B2620;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ row.name }}</div>
+                    <div style="font-size:11px;color:#B8AE9A;font-family:monospace;">{{ row.id }}</div>
+                  </div>
+                </div>
+                <span style="display:inline-flex;align-items:center;gap:6px;color:{{ row.tint }};font-size:12.5px;">{{ row.icon }}<span style="color:#6F6657;">{{ row.reason }}</span></span>
+                <span style="color:#9A8F7B;font-size:12.5px;line-height:1.5;">{{ row.timeText }}</span>
+                <span style="text-align:right;font-weight:700;color:#B0472C;">{{ row.valueText }}</span>
+                <span style="text-align:right;"><button onClick="{{ row.onDelete }}" style="background:none;border:none;color:#C4B9A4;cursor:pointer;padding:4px;" aria-label="{{ t_delete }}">{{ trashIconSm }}</button></span>
+              </div>
+            </sc-for>
+            <sc-if value="{{ d_recentEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:34px 20px;text-align:center;color:#B8AE9A;font-size:13px;line-height:1.8;">{{ d_recentEmptyText }}</div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;border-radius:16px;padding:18px 22px;background:#FBEEDB;border:1px solid #F0DDBC;display:flex;gap:13px;align-items:flex-start;">
+        <span style="flex:none;color:#C2872C;">{{ bulbIcon }}</span>
+        <div>
+          <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:15px;color:#8A5A14;line-height:1.5;">{{ t_tipTitle }}</div>
+          <div style="font-size:13.5px;color:#7C6234;line-height:1.85;margin-top:3px;">{{ insightText }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:880},&quot;embedded&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;initialScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;log&quot;,&quot;summary&quot;,&quot;empty&quot;,&quot;error&quot;],&quot;default&quot;:&quot;home&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;initialView&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;mobile&quot;,&quot;desktop&quot;],&quot;default&quot;:&quot;mobile&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;emptyData&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;lang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;th&quot;,&quot;en&quot;],&quot;default&quot;:&quot;th&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const e = React.createElement;
+function ic(paths, o){o=o||{};const sz=o.size||20;return e('svg',{width:sz,height:sz,viewBox:'0 0 24 24',fill:o.fill||'none',stroke:o.fill?'none':(o.stroke||'currentColor'),strokeWidth:o.sw||1.9,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,style:{flex:'none'}}, paths.map((d,i)=>e('path',{key:i,d})));}
+const ICONS={
+  home:['M3 10.5 12 4l9 6.5','M5 9.5V20h5v-5h4v5h5V9.5'],
+  plus:['M12 5v14','M5 12h14'],
+  chart:['M4 20V10','M10 20V4','M16 20v-7','M21 20H3'],
+  trash:['M4 7h16','M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2','M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13'],
+  clock:['M12 7v5l3 2','M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'],
+  chef:['M7 21h10','M8 21v-5h8v5','M6 16a4 4 0 0 1-1-7.9A4 4 0 0 1 12 5a4 4 0 0 1 7 3.1A4 4 0 0 1 18 16z'],
+  undo:['M9 14 4 9l5-5','M4 9h11a5 5 0 0 1 0 10h-3'],
+  box:['M21 8 12 3 3 8l9 5 9-5z','M3 8v8l9 5 9-5V8','M12 13v8'],
+  drop:['M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z'],
+  trendup:['M3 17l6-6 4 4 8-8','M21 7h-5','M21 7v5'],
+  leaf:['M11 20A7 7 0 0 1 4 13c0-6 7-9 13-9 0 7-2 13-9 13z','M4 21c2-5 5-7 9-9'],
+  cup:['M5 8h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z','M16 9h2a2 2 0 0 1 0 6h-2','M7 4v1M10 4v1M13 4v1'],
+  utensils:['M6 3v8M9 3v8M7.5 11v10M6 7h3','M17 3c-1.5 0-2 2.5-2 5s.5 4 2 4 2-1.5 2-4-.5-5-2-5z','M17 12v9'],
+  croissant:['M4 16c2-6 8-9 16-8-1 8-6 12-12 11','M7 14c1-3 4-5 8-5','M5 17l-1 3M19 8l3-1'],
+  alert:['M12 8v5','M12 16.5v.5','M10.3 3.8 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z'],
+  bulb:['M9 18h6','M10 21h4','M8 14a6 6 0 1 1 8 0c-1 .8-1.3 1.5-1.5 3h-5c-.2-1.5-.5-2.2-1.5-3z'],
+  check:['M5 12.5 10 17.5 19.5 6.5'],
+  x:['M6 6l12 12','M18 6 6 18'],
+  menu:['M4 7h16M4 12h16M4 17h16'],
+  globe:['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z','M3.5 9h17M3.5 15h17','M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9z'],
+  camera:['M4 8a2 2 0 0 1 2-2h2l1.5-2h5L18 6h0a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z','M12 16.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+  inbox:['M4 13h4l2 3h4l2-3h4','M4 13 7 5h10l3 8v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z'],
+  empty:['M5 7h14v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z','M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2','M9.5 11.5l5 5M14.5 11.5l-5 5'],
+  retry:['M3 12a9 9 0 1 0 3-6.7','M3 4v4h4'],
+  phone:['M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z','M11 18h2'],
+  desk:['M3 5h18v11H3z','M8 20h8M12 16v4'],
+  trendown:['M3 7l6 6 4-4 8 8','M21 17h-5','M21 17v-5'],
+  bag:['M6 8h12l1 12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z','M9 8V6a3 3 0 0 1 6 0v2'],
+  chevron:['M9 6l6 6-6 6']
+};
+function I(n,o){return ic(ICONS[n]||ICONS.box,o);}
+
+const REASONS=[
+  {key:'expired', th:'หมดอายุ', en:'Expired', icon:'clock', tint:'#C2872C', tintBg:'#FBEEDB'},
+  {key:'cook', th:'ปรุงพลาด / ทำเสีย', en:'Cooking error', icon:'chef', tint:'#B0472C', tintBg:'#F7E3DC'},
+  {key:'return', th:'ลูกค้าคืน', en:'Customer return', icon:'undo', tint:'#5C7A4C', tintBg:'#E8EFE0'},
+  {key:'overprep', th:'เตรียมเกิน', en:'Over-prepared', icon:'box', tint:'#7C7260', tintBg:'#F0E8D6'},
+  {key:'spill', th:'หล่น / แตก', en:'Dropped or broken', icon:'drop', tint:'#A85C8A', tintBg:'#F3E4EE'},
+  {key:'overorder', th:'สั่งของเกิน', en:'Over-ordered', icon:'trendup', tint:'#C2872C', tintBg:'#FBEEDB'}
+];
+const CATS=[
+  {key:'ingredient', th:'วัตถุดิบ', en:'Ingredients', icon:'leaf'},
+  {key:'prepared', th:'อาหารปรุงแล้ว', en:'Prepared', icon:'utensils'},
+  {key:'drink', th:'เครื่องดื่ม', en:'Drinks', icon:'cup'},
+  {key:'bakery', th:'เบเกอรี่', en:'Bakery', icon:'croissant'}
+];
+const UNITS=[
+  {key:'plate', th:'จาน', en:'plate'},{key:'cup', th:'แก้ว', en:'cup'},{key:'pcs', th:'ชิ้น', en:'pcs'},
+  {key:'kg', th:'กก.', en:'kg'},{key:'g', th:'กรัม', en:'g'},{key:'l', th:'ลิตร', en:'L'},{key:'bag', th:'ถุง', en:'bag'}
+];
+const SEED=[
+  {d:0,t:'08:10',item_th:'ครัวซองอัลมอนด์',item_en:'Almond croissant',cat:'bakery',reason:'expired',qty:3,unit:'pcs',cost:45},
+  {d:0,t:'09:30',item_th:'ลาเต้เย็น',item_en:'Iced latte',cat:'drink',reason:'cook',qty:2,unit:'cup',cost:65},
+  {d:0,t:'12:40',item_th:'กะเพราหมูสับ',item_en:'Basil pork rice',cat:'prepared',reason:'return',qty:1,unit:'plate',cost:65},
+  {d:1,t:'18:00',item_th:'นมสด',item_en:'Fresh milk',cat:'ingredient',reason:'expired',qty:2,unit:'l',cost:49},
+  {d:1,t:'20:15',item_th:'เค้กส้ม',item_en:'Orange cake',cat:'bakery',reason:'overprep',qty:4,unit:'pcs',cost:80},
+  {d:2,t:'19:00',item_th:'ผักสลัดรวม',item_en:'Mixed salad greens',cat:'ingredient',reason:'expired',qty:1,unit:'kg',cost:120},
+  {d:2,t:'10:00',item_th:'อเมริกาโน่ร้อน',item_en:'Hot americano',cat:'drink',reason:'cook',qty:3,unit:'cup',cost:50},
+  {d:3,t:'21:00',item_th:'ขนมปังโฮลวีท',item_en:'Wholewheat bread',cat:'bakery',reason:'expired',qty:5,unit:'pcs',cost:30},
+  {d:3,t:'14:20',item_th:'แซลมอนสไลซ์',item_en:'Sliced salmon',cat:'ingredient',reason:'spill',qty:0.5,unit:'kg',cost:600},
+  {d:4,t:'17:00',item_th:'ชาเย็น',item_en:'Thai iced tea',cat:'drink',reason:'overprep',qty:4,unit:'cup',cost:45},
+  {d:4,t:'21:30',item_th:'ข้าวสวย',item_en:'Steamed rice',cat:'prepared',reason:'overprep',qty:2,unit:'kg',cost:25},
+  {d:5,t:'20:00',item_th:'ครัวซองเนย',item_en:'Butter croissant',cat:'bakery',reason:'expired',qty:2,unit:'pcs',cost:45},
+  {d:5,t:'07:30',item_th:'ไข่ไก่',item_en:'Eggs',cat:'ingredient',reason:'spill',qty:6,unit:'pcs',cost:7},
+  {d:6,t:'20:00',item_th:'บราวนี่',item_en:'Brownie',cat:'bakery',reason:'overprep',qty:3,unit:'pcs',cost:55},
+  {d:6,t:'11:00',item_th:'มัทฉะลาเต้',item_en:'Matcha latte',cat:'drink',reason:'cook',qty:1,unit:'cup',cost:75}
+];
+const IMG=(id)=>'https://images.unsplash.com/photo-'+id+'?w=160&h=160&fit=crop&q=70';
+const PHOTO_BY_ITEM={
+  'Almond croissant':IMG('1555507036-ab1f4038808a'),'Butter croissant':IMG('1555507036-ab1f4038808a'),
+  'Iced latte':IMG('1461023058943-07fcbe16d735'),'Thai iced tea':IMG('1461023058943-07fcbe16d735'),
+  'Hot americano':IMG('1461023058943-07fcbe16d735'),'Matcha latte':IMG('1536256263959-770b48d82b0a'),
+  'Basil pork rice':IMG('1516684669134-de6f7c473a2a'),'Steamed rice':IMG('1516684669134-de6f7c473a2a'),
+  'Fresh milk':IMG('1550583724-b2692b85b150'),'Orange cake':IMG('1578985545062-69928b1d9587'),'Brownie':IMG('1578985545062-69928b1d9587'),
+  'Mixed salad greens':IMG('1512621776951-a57141f2eefd'),'Wholewheat bread':IMG('1509440159596-0249088772ff'),
+  'Sliced salmon':IMG('1519708227418-c8fd9a32b7a2'),'Eggs':IMG('1587486913049-53fc88980cfc')
+};
+const CAT_PHOTO={ingredient:IMG('1512621776951-a57141f2eefd'),prepared:IMG('1516684669134-de6f7c473a2a'),drink:IMG('1461023058943-07fcbe16d735'),bakery:IMG('1555507036-ab1f4038808a')};
+const EMPTY_PHOTO='https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&h=300&fit=crop&q=70';
+const TH_MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const EN_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TH_DOW=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const EN_DOW=['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+const DICT={
+  th:{mobile:'มือถือ',desktop:'เดสก์ท็อป',brand:'ทิ้งน้อย',tagline:'รู้ว่าทิ้งอะไร เสียเท่าไหร่ ทุกวัน',
+    home:'หน้าหลัก',log:'บันทึกของเสีย',summary:'สรุปของเสีย',settings:'ตั้งค่า',
+    navHome:'หน้าหลัก',navLog:'บันทึก',navSummary:'สรุป',
+    todayWasted:'ทิ้งไปวันนี้',logWaste:'บันทึกของเสีย',todayRecords:'รายการวันนี้',viewAll:'ดูทั้งหมด',
+    noTodayRecords:'ยังไม่มีบันทึกวันนี้ กดบันทึกเมื่อมีของต้องทิ้ง',thisWeek:'7 วันที่ผ่านมา',topItemLabel:'ของที่เสียบ่อยสัปดาห์นี้',
+    itemName:'ชื่อรายการ',itemPlaceholder:'เช่น ครัวซองอัลมอนด์',errItem:'กรอกชื่อรายการก่อนบันทึก',
+    category:'หมวด',qty:'จำนวน',unit:'หน่วย',costPerUnit:'ราคาต่อหน่วย',estTotal:'มูลค่าที่เสียโดยประมาณ',
+    reason:'เหตุผลที่ทิ้ง',errReason:'เลือกเหตุผลที่ต้องทิ้ง',note:'หมายเหตุ (ไม่บังคับ)',notePlaceholder:'เช่น ลืมแช่เย็น เลยเสีย',
+    attachPhoto:'แนบรูป (ไม่บังคับ)',cancel:'ยกเลิก',save:'บันทึก',
+    today:'วันนี้',week:'7 วัน',month:'30 วัน',itemsCount:'จำนวนรายการ',avgPerDay:'เฉลี่ย/วัน',
+    trend:'แนวโน้มของเสีย',topItems:'ของที่เสียบ่อยที่สุด',byReason:'แยกตามเหตุผล',tipTitle:'ข้อแนะนำลดของเสีย',
+    emptyTitle:'ยังไม่มีบันทึกของเสีย',emptyBody:'เริ่มจดของที่ต้องทิ้งในแต่ละวัน แล้วเราจะสรุปให้ว่าเสียเงินไปกับอะไรบ้าง',
+    emptyCta:'เริ่มบันทึกแรก',loadSample:'โหลดข้อมูลตัวอย่างกลับ',
+    errorTitle:'เปิดข้อมูลไม่สำเร็จ',errorBody:'เชื่อมต่อข้อมูลของเสียไม่ได้ชั่วคราว ลองใหม่อีกครั้งได้เลย',retry:'ลองใหม่',
+    language:'ภาษา',clearData:'ล้างข้อมูลทั้งหมด',simError:'จำลองหน้าerror',delete:'ลบ',
+    settingsSub:'จัดการภาษาและข้อมูลบันทึกของร้าน',langDesc:'สลับทั้งแอประหว่างไทยกับอังกฤษ',
+    clearDesc:'ลบบันทึกของเสียทั้งหมดถาวร',simDesc:'ดูตัวอย่างหน้าเมื่อโหลดข้อมูลไม่สำเร็จ',versionText:'ทิ้งน้อย · เวอร์ชันตัวอย่าง 1.0',
+    savedToast:'บันทึกแล้ว',deletedToast:'ลบรายการแล้ว',clearedToast:'ล้างข้อมูลแล้ว',
+    avgDays:{week:'7 วัน',month:'30 วัน'},perDayUnit:'/วัน',times:'ครั้ง'},
+  en:{mobile:'Mobile',desktop:'Desktop',brand:'WasteLog',tagline:'Know what you toss, and what it costs',
+    home:'Home',log:'Log waste',summary:'Waste summary',settings:'Settings',
+    navHome:'Home',navLog:'Log',navSummary:'Summary',
+    todayWasted:'Wasted today',logWaste:'Log waste',todayRecords:"Today's records",viewAll:'View all',
+    noTodayRecords:'No records yet today. Log an item when something gets tossed.',thisWeek:'Last 7 days',topItemLabel:'Most wasted this week',
+    itemName:'Item name',itemPlaceholder:'e.g. Almond croissant',errItem:'Enter an item name first',
+    category:'Category',qty:'Quantity',unit:'Unit',costPerUnit:'Cost per unit',estTotal:'Estimated waste value',
+    reason:'Reason tossed',errReason:'Pick why it was tossed',note:'Note (optional)',notePlaceholder:'e.g. Left unrefrigerated, went bad',
+    attachPhoto:'Attach a photo (optional)',cancel:'Cancel',save:'Save',
+    today:'Today',week:'7 days',month:'30 days',itemsCount:'Items',avgPerDay:'Avg / day',
+    trend:'Waste trend',topItems:'Most wasted items',byReason:'By reason',tipTitle:'Tip to cut waste',
+    emptyTitle:'No waste logged yet',emptyBody:'Start jotting down what gets tossed each day and we will show you exactly where the money goes.',
+    emptyCta:'Add first record',loadSample:'Reload sample data',
+    errorTitle:"Couldn't load your data",errorBody:'We hit a snag reaching your waste log. Give it another try.',retry:'Try again',
+    language:'Language',clearData:'Clear all data',simError:'Simulate error page',delete:'Delete',
+    settingsSub:'Manage language and your shop data',langDesc:'Switch the whole app between Thai and English',
+    clearDesc:'Permanently remove every waste record',simDesc:'Preview the failed-to-load screen',versionText:'WasteLog · Prototype v1.0',
+    savedToast:'Saved',deletedToast:'Record deleted',clearedToast:'Data cleared',
+    perDayUnit:'/day',times:'×'}
+};
+
+class Component extends DCLogic {
+  state={lang:'th',view:'mobile',screen:'home',period:'week',menuOpen:false,toast:null,toastVisible:false,formTouched:false,
+    form:{item:'',cat:'',qty:'',unit:'pcs',cost:'',reason:'',note:''},entries:[]};
+
+  rootRef=React.createRef();
+  emb(){return this.props.embedded===true||this.props.embedded==='true';}
+  componentDidMount(){
+    if(this.emb()){
+      const emptyData=this.props.emptyData===true||this.props.emptyData==='true';
+      this.setState({lang:this.props.lang||'th',view:this.props.initialView||'mobile',
+        screen:this.props.initialScreen||'home',entries:emptyData?[]:this.buildSeed()});
+      const el=this.rootRef.current;if(el){el.style.minHeight='0';el.style.padding='0';el.style.background='transparent';}
+      return;
+    }
+    let lang='th';try{lang=localStorage.getItem('wl.lang')||'th';}catch(_){ }
+    let entries=null;try{const s=localStorage.getItem('wl.entries');if(s)entries=JSON.parse(s);}catch(_){ }
+    if(!entries)entries=this.buildSeed();
+    let view='mobile';try{view=localStorage.getItem('wl.view')||'mobile';}catch(_){ }
+    this.setState({lang,entries,view});
+  }
+  buildSeed(){
+    const now=new Date();let arr=SEED.map((s,i)=>{const dt=new Date(now);dt.setDate(dt.getDate()-s.d);const[h,m]=s.t.split(':');dt.setHours(+h,+m,0,0);
+      return {id:'WL-'+String(1015+i),ts:dt.getTime(),item_th:s.item_th,item_en:s.item_en,cat:s.cat,reason:s.reason,qty:s.qty,unit:s.unit,cost:s.cost,note:''};});
+    return arr.sort((a,b)=>b.ts-a.ts);
+  }
+  persist(entries){if(this.emb())return;try{localStorage.setItem('wl.entries',JSON.stringify(entries));}catch(_){ }}
+  L(){return DICT[this.state.lang];}
+  fmt(n){return '฿'+Math.round(n).toLocaleString('en-US');}
+  reasonOf(k){return REASONS.find(r=>r.key===k)||REASONS[0];}
+  catOf(k){return CATS.find(c=>c.key===k);}
+  unitLabel(k){const u=UNITS.find(x=>x.key===k);return u?u[this.state.lang]:k;}
+  itemName(e){return this.state.lang==='th'?e.item_th:e.item_en;}
+  photoOf(e){return e.photo||PHOTO_BY_ITEM[e.item_en]||CAT_PHOTO[e.cat]||CAT_PHOTO.ingredient;}
+  dateText(ts){const d=new Date(ts);const now=new Date();const sd=new Date(now);sd.setHours(0,0,0,0);const diff=Math.round((sd-new Date(d).setHours(0,0,0,0))/86400000);
+    const th=this.state.lang==='th';if(diff===0)return th?'วันนี้':'Today';if(diff===1)return th?'เมื่อวาน':'Yesterday';
+    return d.getDate()+' '+(th?TH_MON:EN_MON)[d.getMonth()];}
+  timeText(ts){const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+  toast(msg,extra){this.setState({toast:(msg)+(extra?(' '+extra):''),toastVisible:true});clearTimeout(this._tt);this._tt=setTimeout(()=>this.setState({toastVisible:false}),2500);}
+
+  // ---- summary computation ----
+  summary(period){
+    const now=Date.now();const days=period==='today'?1:period==='week'?7:30;
+    const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-(days-1));
+    const within=this.state.entries.filter(e=>e.ts>=start.getTime());
+    const total=within.reduce((s,e)=>s+e.qty*e.cost,0);
+    const byItem={};within.forEach(e=>{const k=this.itemName(e);(byItem[k]=byItem[k]||{v:0,c:0});byItem[k].v+=e.qty*e.cost;byItem[k].c++;});
+    const topItems=Object.entries(byItem).map(([name,o])=>({name,value:o.v,count:o.c})).sort((a,b)=>b.value-a.value).slice(0,5);
+    const maxItem=topItems.length?topItems[0].value:1;
+    const byReason={};within.forEach(e=>{byReason[e.reason]=(byReason[e.reason]||0)+e.qty*e.cost;});
+    const reasonBreak=Object.entries(byReason).map(([k,v])=>({key:k,value:v})).sort((a,b)=>b.value-a.value);
+    // trend
+    const buckets=[];const tdays=period==='month'?30:7;
+    for(let i=tdays-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const next=d.getTime()+86400000;
+      const v=this.state.entries.filter(x=>x.ts>=d.getTime()&&x.ts<next).reduce((s,x)=>s+x.qty*x.cost,0);
+      buckets.push({date:d,value:v});}
+    return {total,count:within.length,avg:total/days,days,topItems,maxItem,reasonBreak,buckets};
+  }
+
+  // ---- handlers ----
+  toggleLang=()=>{const lang=this.state.lang==='th'?'en':'th';this.setState({lang});try{localStorage.setItem('wl.lang',lang);}catch(_){ }};
+  setViewMobile=()=>{this.setState({view:'mobile'});try{localStorage.setItem('wl.view','mobile');}catch(_){ }};
+  setViewDesktop=()=>{this.setState({view:'desktop'});try{localStorage.setItem('wl.view','desktop');}catch(_){ }};
+  go=(s)=>()=>this.setState({screen:s,menuOpen:false});
+  setPeriod=(p)=>()=>this.setState({period:p});
+  openMenu=()=>this.setState({menuOpen:true});
+  closeMenu=()=>this.setState({menuOpen:false});
+  stop=(ev)=>{ev.stopPropagation();};
+  noop=()=>{};
+  clearData=()=>{this.setState({entries:[],menuOpen:false,screen:'home'});this.persist([]);this.toast(this.L().clearedToast);};
+  loadSample=()=>{const s=this.buildSeed();this.setState({entries:s,screen:'home'});this.persist(s);};
+  simulateError=()=>this.setState({screen:'error',menuOpen:false});
+  retry=()=>this.setState({screen:'home'});
+  setF=(k)=>(ev)=>{const v=ev&&ev.target?ev.target.value:ev;this.setState(st=>({form:{...st.form,[k]:v}}));};
+  pickF=(k,v)=>()=>this.setState(st=>({form:{...st.form,[k]:v}}));
+  saveEntry=()=>{
+    const f=this.state.form;this.setState({formTouched:true});
+    if(!f.item.trim()||!f.reason)return;
+    const qty=parseFloat(f.qty)||0;const cost=parseFloat(f.cost)||0;
+    const cat=f.cat||'ingredient';
+    const en={id:'WL-'+String(Date.now()).slice(-4),ts:Date.now(),item_th:f.item.trim(),item_en:f.item.trim(),cat,reason:f.reason,qty:qty||1,unit:f.unit,cost,note:f.note.trim()};
+    const entries=[en,...this.state.entries];this.setState({entries,form:{item:'',cat:'',qty:'',unit:'pcs',cost:'',reason:'',note:''},formTouched:false,screen:'home'});
+    this.persist(entries);this.toast(this.L().savedToast,this.fmt((qty||1)*cost));
+  };
+  delEntry=(id)=>()=>{const entries=this.state.entries.filter(e=>e.id!==id);this.setState({entries});this.persist(entries);this.toast(this.L().deletedToast);};
+
+  renderVals(){
+    const L=this.L();const lang=this.state.lang;const isEmpty=this.state.entries.length===0;
+    const screen=this.state.screen;
+    const navStyle=(active)=>({flex:1,display:'flex',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:'7px',padding:'11px 8px',borderRadius:'15px',border:'none',cursor:'pointer',
+      fontSize:'13px',fontWeight:600,fontFamily:'Sarabun,sans-serif',whiteSpace:'nowrap',background:active?'#B0472C':'transparent',color:active?'#fff':'#C9BFAE'});
+    const tabStyle=(active)=>({display:'flex',alignItems:'center',gap:'6px',padding:'7px 12px',borderRadius:'8px',border:'none',cursor:'pointer',
+      fontSize:'12.5px',fontWeight:600,background:active?'#B0472C':'transparent',color:active?'#fff':'#8A7F6B'});
+
+    // ---- HOME data ----
+    const sumWeek=this.summary('week');
+    const todayStart=new Date();todayStart.setHours(0,0,0,0);
+    const todayEntries=this.state.entries.filter(e=>e.ts>=todayStart.getTime());
+    const todayTotal=todayEntries.reduce((s,e)=>s+e.qty*e.cost,0);
+    const yStart=todayStart.getTime()-86400000;
+    const yTotal=this.state.entries.filter(e=>e.ts>=yStart&&e.ts<todayStart.getTime()).reduce((s,e)=>s+e.qty*e.cost,0);
+    const diff=todayTotal-yTotal;const better=diff<=0;
+    let trendText;
+    if(yTotal===0&&todayTotal===0)trendText=lang==='th'?'ยังไม่มีของเสียวันนี้':'No waste yet today';
+    else if(better)trendText=(lang==='th'?'น้อยลง ':'Down ')+this.fmt(Math.abs(diff))+(lang==='th'?' จากเมื่อวาน':' vs yesterday');
+    else trendText=(lang==='th'?'มากกว่าเมื่อวาน ':'Up ')+this.fmt(Math.abs(diff))+(lang==='th'?'':' vs yesterday');
+    const maxWeek=Math.max(1,...sumWeek.buckets.map(b=>b.value));
+    const weekBars=sumWeek.buckets.map(b=>{const isToday=b.date.getTime()===todayStart.getTime();
+      return {h:(b.value/maxWeek*100).toFixed(0)+'%',color:isToday?'#B0472C':'#E4C9A0',label:(lang==='th'?TH_DOW:EN_DOW)[b.date.getDay()],
+        labelColor:isToday?'#B0472C':'#A89D87',labelWeight:isToday?700:400};});
+    const topI=sumWeek.topItems[0];
+    const todayRecords=todayEntries.slice(0,6).map(e=>{const r=this.reasonOf(e.reason);
+      return {id:e.id,name:this.itemName(e),valueText:this.fmt(e.qty*e.cost),photo:this.photoOf(e),reasonIcon:I(r.icon,{size:13}),tint:r.tint,tintBg:r.tintBg,
+        metaText:e.qty+' '+this.unitLabel(e.unit)+' · '+(lang==='th'?r.th:r.en)+' · '+this.timeText(e.ts),onDelete:this.delEntry(e.id)};});
+
+    // ---- LOG form ----
+    const f=this.state.form;const touched=this.state.formTouched;
+    const baseInput={width:'100%',border:'1.5px solid #E3D8C2',background:'#FFFCF5',borderRadius:'14px',padding:'13px 15px',fontSize:'15px',color:'#2B2620'};
+    const errInput={...baseInput,borderColor:'#D88A6E'};
+    const errItem=touched&&!f.item.trim();const errReason=touched&&!f.reason;
+    const quickItems=(lang==='th'?['ครัวซอง','ลาเต้เย็น','สลัดผัก','ข้าวสวย']:['Croissant','Iced latte','Salad','Steamed rice']).map(lbl=>({label:lbl,onPick:this.pickF('item',lbl)}));
+    const chip=(active)=>({display:'flex',alignItems:'center',gap:'7px',padding:'10px 14px',borderRadius:'12px',cursor:'pointer',fontWeight:600,fontSize:'13.5px',
+      border:active?'1.5px solid #B0472C':'1.5px solid #E3D8C2',background:active?'#F7E3DC':'#FFFCF5',color:active?'#8F3A22':'#6F6657'});
+    const categoryOpts=CATS.map(c=>({label:lang==='th'?c.th:c.en,icon:I(c.icon,{size:17}),style:chip(f.cat===c.key),onPick:this.pickF('cat',c.key)}));
+    const unitChip=(active)=>({flex:'none',padding:'12px 14px',borderRadius:'11px',cursor:'pointer',fontWeight:600,fontSize:'13.5px',whiteSpace:'nowrap',
+      border:active?'1.5px solid #B0472C':'1.5px solid #E3D8C2',background:active?'#F7E3DC':'#FFFCF5',color:active?'#8F3A22':'#6F6657'});
+    const unitOpts=UNITS.map(u=>({label:u[lang],style:unitChip(f.unit===u.key),onPick:this.pickF('unit',u.key)}));
+    const reasonRow=(active)=>({display:'flex',alignItems:'center',gap:'12px',padding:'10px 13px',borderRadius:'14px',cursor:'pointer',width:'100%',
+      border:active?'1.5px solid #B0472C':'1.5px solid #E3D8C2',background:active?'#FBF1EC':'#FFFCF5'});
+    const reasonOpts=REASONS.map(r=>({label:lang==='th'?r.th:r.en,icon:I(r.icon,{size:18}),tint:r.tint,tintBg:r.tintBg,style:reasonRow(f.reason===r.key),
+      onPick:this.pickF('reason',r.key),check:f.reason===r.key?e('span',{style:{color:'#B0472C',flex:'none'}},I('check',{size:18})):null}));
+    const qtyN=parseFloat(f.qty)||0;const costN=parseFloat(f.cost)||0;const totalPrev=qtyN*costN;
+
+    // ---- SUMMARY ----
+    const sum=this.summary(this.state.period);
+    const periodLabels={today:L.today,week:L.week,month:L.month};
+    const segStyle=(active)=>({flex:1,padding:'9px',borderRadius:'10px',border:'none',cursor:'pointer',fontWeight:600,fontSize:'13.5px',
+      background:active?'#FFFCF5':'transparent',color:active?'#8F3A22':'#8A7F6B',boxShadow:active?'0 1px 4px rgba(0,0,0,.06)':'none'});
+    const periodOpts=['today','week','month'].map(p=>({label:periodLabels[p],style:segStyle(this.state.period===p),onPick:this.setPeriod(p)}));
+    const topItems=sum.topItems.map((it,i)=>({rank:i+1,name:it.name,valueText:this.fmt(it.value),countText:it.count+' '+L.times,
+      h:(it.value/sum.maxItem*100).toFixed(0)+'%'}));
+    const reasonBreak=sum.reasonBreak.map(rb=>{const r=this.reasonOf(rb.key);const pct=sum.total?rb.value/sum.total*100:0;
+      return {label:lang==='th'?r.th:r.en,icon:I(r.icon,{size:16}),tint:r.tint,tintBg:r.tintBg,valueText:this.fmt(rb.value),
+        pctText:pct.toFixed(0)+'%',h:pct.toFixed(0)+'%'};});
+    const maxTrend=Math.max(1,...sum.buckets.map(b=>b.value));
+    const trendBars=sum.buckets.map((b,i)=>{const isToday=b.date.getTime()===todayStart.getTime();const showLbl=sum.buckets.length<=7||i%5===0;
+      return {h:(b.value/maxTrend*100).toFixed(0)+'%',color:isToday?'#46603A':'#A9C490',label:showLbl?(lang==='th'?TH_DOW:EN_DOW)[b.date.getDay()]:''};});
+    // insight
+    let insightText='';
+    if(sum.reasonBreak.length){const top=sum.reasonBreak[0];const r=this.reasonOf(top.key);const pct=Math.round(top.value/sum.total*100);
+      const tipsTH={expired:'ของหมดอายุคือสาเหตุหลัก ลองสั่งให้พอดีและเช็กวันหมดอายุก่อนเปิดร้านทุกเช้า',
+        cook:'การทำพลาดทำให้เสียบ่อย ลองทบทวนสูตรกับทีมและทำเครื่องดื่มตามออเดอร์จริง',
+        return:'มีของถูกลูกค้าคืนบ่อย ลองเช็กรสชาติและความถูกต้องก่อนเสิร์ฟ',
+        overprep:'เตรียมของเกินทำให้เหลือทิ้ง ลองลดปริมาณเตรียมในวันที่ลูกค้าน้อย',
+        spill:'ของหล่นแตกบ่อย จัดที่วางและภาชนะให้หยิบจับง่ายขึ้น',
+        overorder:'สั่งของเข้ามาเกิน ลองดูยอดขายย้อนหลังก่อนสั่งรอบหน้า'};
+      const tipsEN={expired:'Expiry is your biggest leak. Order tighter and check dates every morning before opening.',
+        cook:'Cooking errors add up. Review recipes with the team and make drinks to actual orders.',
+        return:'Returns are frequent. Taste-check and confirm orders before they leave the pass.',
+        overprep:'Over-prep means leftovers. Scale back prep on slower days.',
+        spill:'Things keep getting dropped. Rework your station layout and containers.',
+        overorder:'You are over-ordering. Check recent sales before the next order.'};
+      insightText=lang==='th'?((r.th)+' คิดเป็น '+pct+'% ของมูลค่าที่เสีย — '+tipsTH[top.key]):((r.en)+' is '+pct+'% of wasted value — '+tipsEN[top.key]);
+    } else insightText=lang==='th'?'ยังไม่มีข้อมูลพอจะแนะนำ ลองบันทึกของเสียสัก 2-3 วัน':'Not enough data yet. Log waste for a few days to get tips.';
+
+    const showAppEmpty=isEmpty&&(screen==='home'||screen==='summary');
+
+    return {
+      // chrome
+      logoIcon:I('trash',{size:22,stroke:'#fff'}),brand:L.brand,tagline:L.tagline,
+      phoneIcon:I('phone',{size:15}),deskIcon:I('desk',{size:15}),globeIcon:I('globe',{size:15}),
+      t_mobile:L.mobile,t_desktop:L.desktop,langLabel:lang==='th'?'EN':'ไทย',langName:lang==='th'?'ไทย':'English',
+      rootRef:this.rootRef,showChrome:!this.emb(),
+      isMobile:this.state.view==='mobile',isDesktop:this.state.view==='desktop',
+      tabMobileStyle:tabStyle(this.state.view==='mobile'),tabDesktopStyle:tabStyle(this.state.view==='desktop'),
+      deskPlaceholder:lang==='th'?'กำลังเตรียมแดชบอร์ดเดสก์ท็อป…':'Desktop dashboard coming up…',
+      clock:'9:41',signalIcon:I('chart',{size:14,stroke:'#2B2620'}),batteryIcon:e('div',{style:{width:'24px',height:'12px',border:'1.5px solid #2B2620',borderRadius:'3px',padding:'1.5px'}},e('div',{style:{width:'70%',height:'100%',background:'#2B2620',borderRadius:'1px'}})),
+      screenTitle:screen==='log'?L.log:screen==='summary'?L.summary:screen==='settings'?L.settings:L.home,
+      todayDateText:(()=>{const d=new Date();return d.getDate()+' '+(lang==='th'?TH_MON:EN_MON)[d.getMonth()]+' '+(lang==='th'?(d.getFullYear()+543):d.getFullYear());})(),
+      menuIcon:I('menu',{size:19}),
+      // screen flags
+      showHome:screen==='home'&&!showAppEmpty,showLog:screen==='log',showSummary:screen==='summary'&&!showAppEmpty,
+      showEmpty:showAppEmpty,showError:screen==='error',showNav:screen!=='error',
+      menuOpen:this.state.menuOpen,
+      // home
+      t_todayWasted:L.todayWasted,todayValueText:this.fmt(todayTotal),trendIcon:better?I('trendown',{size:14}):I('trendup',{size:14}),trendText,
+      todayCountText:todayEntries.length+' '+(lang==='th'?'รายการ':'items'),
+      t_logWaste:L.logWaste,plusIcon:I('plus',{size:20,stroke:'#fff'}),plusIconSm:I('plus',{size:18}),
+      hasTopItem:!!topI,t_topItemLabel:L.topItemLabel,topItemName:topI?topI.name:'',
+      topItemSub:topI?(topI.count+' '+L.times+' · '+this.fmt(topI.value)):'',alertIcon:I('alert',{size:20}),
+      t_thisWeek:L.thisWeek,weekValueText:this.fmt(sumWeek.total),weekBars,
+      t_todayRecords:L.todayRecords,t_viewAll:L.viewAll,hasTodayRecords:todayEntries.length>0,noTodayRecords:todayEntries.length===0&&!isEmpty,
+      todayRecords,t_noTodayRecords:L.noTodayRecords,trashIcon:I('trash',{size:16}),inboxIcon:I('inbox',{size:30}),t_delete:L.delete,
+      // log
+      t_itemName:L.itemName,t_itemPlaceholder:L.itemPlaceholder,form:f,onItem:this.setF('item'),
+      inputItemStyle:errItem?errInput:baseInput,errItem,t_errItem:L.errItem,quickItems,
+      t_category:L.category,categoryOpts,t_qty:L.qty,onQty:this.setF('qty'),inputQtyStyle:baseInput,
+      t_unit:L.unit,unitOpts,t_costPerUnit:L.costPerUnit,onCost:this.setF('cost'),inputCostStyle:{...baseInput,paddingLeft:'30px'},
+      showTotalPreview:totalPrev>0,t_estTotal:L.estTotal,totalPreviewText:this.fmt(totalPrev),
+      t_reason:L.reason,reasonOpts,errReason,t_errReason:L.errReason,
+      t_note:L.note,onNote:this.setF('note'),t_notePlaceholder:L.notePlaceholder,
+      cameraIcon:I('camera',{size:22}),t_attachPhoto:L.attachPhoto,noop:this.noop,
+      t_cancel:L.cancel,t_save:L.save,checkIcon:I('check',{size:19,stroke:'#fff'}),saveEntry:this.saveEntry,
+      // summary
+      periodOpts,sumPeriodLabel:(lang==='th'?'มูลค่าที่เสีย · ':'Wasted value · ')+periodLabels[this.state.period],
+      sumTotalText:this.fmt(sum.total),t_itemsCount:L.itemsCount,sumCountText:String(sum.count),
+      t_avgPerDay:L.avgPerDay,sumAvgText:this.fmt(sum.avg)+L.perDayUnit,
+      showTrend:this.state.period!=='today',t_trend:L.trend,trendBars,
+      t_topItems:L.topItems,topItems,t_byReason:L.byReason,reasonBreak,
+      bulbIcon:I('bulb',{size:20}),t_tipTitle:L.tipTitle,insightText,
+      // empty
+      emptyIcon:I('plus',{size:24}),emptyPhoto:EMPTY_PHOTO,t_emptyTitle:L.emptyTitle,t_emptyBody:L.emptyBody,t_emptyCta:L.emptyCta,t_loadSample:L.loadSample,loadSample:this.loadSample,
+      // error
+      errorIcon:I('alert',{size:42}),t_errorTitle:L.errorTitle,t_errorBody:L.errorBody,errorCode:'ERR_WL_503',t_retry:L.retry,retryIcon:I('retry',{size:18,stroke:'#fff'}),retry:this.retry,
+      // nav
+      navHomeStyle:navStyle(screen==='home'),navLogStyle:navStyle(screen==='log'),navSummaryStyle:navStyle(screen==='summary'),
+      homeIcon:I('home',{size:19}),chartIcon:I('chart',{size:19}),t_navHome:L.navHome,t_navLog:L.navLog,t_navSummary:L.navSummary,
+      // menu
+      t_settings:L.settings,t_language:L.language,t_clearData:L.clearData,t_simError:L.simError,
+      t_settingsSub:L.settingsSub,t_langDesc:L.langDesc,t_clearDesc:L.clearDesc,t_simDesc:L.simDesc,t_versionText:L.versionText,
+      chevronIcon:I('chevron',{size:20}),
+      // handlers
+      goHome:this.go('home'),goLog:this.go('log'),goSummary:this.go('summary'),
+      toggleLang:this.toggleLang,openMenu:this.openMenu,closeMenu:this.closeMenu,stop:this.stop,
+      setViewMobile:this.setViewMobile,setViewDesktop:this.setViewDesktop,
+      clearData:this.clearData,simulateError:this.simulateError,
+      // toast
+      toastVisible:this.state.toastVisible,toastText:this.state.toast,toastIcon:I('check',{size:17,stroke:'#A9C490'}),
+
+      // ---- DESKTOP ----
+      d_title:lang==='th'?'ภาพรวมของเสีย':'Waste overview',
+      d_subtitle:lang==='th'?'ติดตามมูลค่าที่เสียและของที่เสียบ่อย เพื่อวางแผนสั่งของและลดต้นทุน':'Track wasted value and repeat offenders to plan orders and cut cost',
+      plusIconSm2:I('plus',{size:16,stroke:'#fff'}),d_logBtn:lang==='th'?'บันทึกของเสีย':'Log waste',
+      d_kpis:(()=>{const prevStart=new Date();prevStart.setHours(0,0,0,0);prevStart.setDate(prevStart.getDate()-(sum.days*2-1));
+        const prev=this.state.entries.filter(x=>x.ts>=prevStart.getTime()&&x.ts<(new Date().setHours(0,0,0,0)-((sum.days-1)*86400000))).reduce((s,x)=>s+x.qty*x.cost,0);
+        const chg=prev?Math.round((sum.total-prev)/prev*100):0;const down=chg<=0;
+        const topR=sum.reasonBreak[0];const topRName=topR?(lang==='th'?this.reasonOf(topR.key).th:this.reasonOf(topR.key).en):'—';
+        const topRPct=topR&&sum.total?Math.round(topR.value/sum.total*100):0;
+        return [
+          {label:lang==='th'?'มูลค่าที่เสียรวม':'Total wasted value',value:this.fmt(sum.total),icon:I('bag',{size:18}),iconBg:'#F7E3DC',iconColor:'#B0472C',bg:'#FFFCF5',
+            sub:(down?(lang==='th'?'ลดลง ':'Down '):(lang==='th'?'เพิ่มขึ้น ':'Up '))+Math.abs(chg)+'% '+(lang==='th'?'จากช่วงก่อน':'vs prior'),subColor:down?'#5C7A4C':'#B0472C'},
+          {label:lang==='th'?'จำนวนรายการ':'Records logged',value:String(sum.count),icon:I('inbox',{size:18}),iconBg:'#E8EFE0',iconColor:'#5C7A4C',bg:'#FFFCF5',
+            sub:(lang==='th'?'เฉลี่ย ':'Avg ')+(sum.days?(sum.count/sum.days).toFixed(1):0)+(lang==='th'?' รายการ/วัน':'/day'),subColor:'#9A8F7B'},
+          {label:lang==='th'?'เฉลี่ยต่อวัน':'Average per day',value:this.fmt(sum.avg),icon:I('chart',{size:18}),iconBg:'#FBEEDB',iconColor:'#C2872C',bg:'#FFFCF5',
+            sub:lang==='th'?('คิดจาก '+sum.days+' วัน'):('over '+sum.days+' days'),subColor:'#9A8F7B'},
+          {label:lang==='th'?'สาเหตุหลัก':'Top reason',value:topRName,icon:I('alert',{size:18}),iconBg:'#F3E4EE',iconColor:'#A85C8A',bg:'#FFFCF5',
+            sub:topRPct+'% '+(lang==='th'?'ของมูลค่าที่เสีย':'of wasted value'),subColor:'#9A8F7B'}
+        ];})(),
+      d_trendRange:(lang==='th'?'ช่วง ':'')+periodLabels[this.state.period]+(lang==='th'?' ล่าสุด':''),
+      d_trendBars:sum.buckets.map((b,i)=>{const isToday=b.date.getTime()===todayStart.getTime();const showLbl=sum.buckets.length<=10||i%5===0;
+        return {h:(b.value/maxTrend*100).toFixed(0)+'%',color:isToday?'#B0472C':'#E4C9A0',label:showLbl?(b.date.getDate()+' '+(lang==='th'?TH_MON:EN_MON)[b.date.getMonth()]):'',
+          labelColor:isToday?'#B0472C':'#A89D87',labelWeight:isToday?700:400,tip:this.fmt(b.value)};}),
+      d_recentTitle:lang==='th'?'บันทึกล่าสุด':'Recent log',d_recentCount:(lang==='th'?'ทั้งหมด ':'')+this.state.entries.length+(lang==='th'?' รายการ':' records'),
+      d_colItem:lang==='th'?'รายการ':'Item',d_colReason:lang==='th'?'เหตุผล':'Reason',d_colTime:lang==='th'?'เวลา':'When',d_colValue:lang==='th'?'มูลค่า':'Value',
+      trashIconSm:I('trash',{size:15}),
+      d_recentRows:this.state.entries.slice(0,40).map(en=>{const r=this.reasonOf(en.reason);
+        return {id:en.id,name:this.itemName(en),reason:lang==='th'?r.th:r.en,icon:I(r.icon,{size:14}),tint:r.tint,photo:this.photoOf(en),
+          timeText:this.dateText(en.ts)+' · '+this.timeText(en.ts),valueText:this.fmt(en.qty*en.cost),onDelete:this.delEntry(en.id)};}),
+      d_recentEmpty:this.state.entries.length===0,d_recentEmptyText:lang==='th'?'ยังไม่มีบันทึก กด “บันทึกของเสีย” เพื่อเริ่มต้น':'No records yet. Click “Log waste” to start.'
+    };
+  }
+}
+</script>
+</body>
+</html>

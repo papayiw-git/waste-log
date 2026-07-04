@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thai+2:wght@600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#E4D9C2;font-family:'Sarabun',system-ui,sans-serif;color:#2B2620}
+</style>
+</helmet>
+
+<div style="width:max-content;padding:48px 56px 80px;background:radial-gradient(130% 90% at 50% 0%, #F3EBD9 0%, #E4D9C2 65%);">
+
+  <!-- board header -->
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:40px;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div style="width:52px;height:52px;border-radius:15px;background:#B0472C;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(176,71,44,.35);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"></path></svg>
+      </div>
+      <div>
+        <div style="font-family:'Baloo Thai 2',sans-serif;font-weight:800;font-size:30px;line-height:1.35;color:#2B2620;">ภาพรวมทุกหน้าจอ · Frame Overview</div>
+        <div style="font-size:15px;color:#7C7260;line-height:1.7;margin-top:2px;">ทิ้งน้อย (WasteLog) — ดูทุกหน้าจอเรียงกันในที่เดียว แต่ละเฟรมใช้งานได้จริง กดลองได้เลย</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+      <span style="font-size:13px;font-weight:600;color:#8A7F6B;background:#FBF5E9;border:1px solid #E3D8C2;border-radius:20px;padding:7px 14px;">Direction A · แดงอิฐ</span>
+      <span style="font-size:12.5px;color:#9A8F7B;line-height:1.6;">Interactive frames · TH/EN via each frame</span>
+    </div>
+  </div>
+
+  <!-- mobile frames row -->
+  <div style="display:flex;flex-wrap:nowrap;gap:36px;align-items:flex-start;width:max-content;">
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="width:30px;height:30px;border-radius:9px;background:#B0472C;color:#fff;font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;">01</span>
+        <div><div style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:17px;line-height:1.4;">หน้าหลัก</div><div style="font-size:12.5px;color:#9A8F7B;line-height:1.4;">Home · มูลค่าที่เสียวันนี้</div></div>
+      </div>
+      <div style="width:392px;height:812px;">
+        <dc-import name="WasteLog" embedded="true" initial-screen="home" initial-view="mobile" lang="th" hint-size="392px,812px"></dc-import>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="width:30px;height:30px;border-radius:9px;background:#B0472C;color:#fff;font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;">02</span>
+        <div><div style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:17px;line-height:1.4;">บันทึกของเสีย</div><div style="font-size:12.5px;color:#9A8F7B;line-height:1.4;">Log · ฟอร์มกรอกรายการ</div></div>
+      </div>
+      <div style="width:392px;height:812px;">
+        <dc-import name="WasteLog" embedded="true" initial-screen="log" initial-view="mobile" lang="th" hint-size="392px,812px"></dc-import>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="width:30px;height:30px;border-radius:9px;background:#B0472C;color:#fff;font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;">03</span>
+        <div><div style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:17px;line-height:1.4;">สรุปของเสีย</div><div style="font-size:12.5px;color:#9A8F7B;line-height:1.4;">Summary · มูลค่า + ของที่เสียบ่อย</div></div>
+      </div>
+      <div style="width:392px;height:812px;">
+        <dc-import name="WasteLog" embedded="true" initial-screen="summary" initial-view="mobile" lang="th" hint-size="392px,812px"></dc-import>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="width:30px;height:30px;border-radius:9px;background:#5C7A4C;color:#fff;font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;">04</span>
+        <div><div style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:17px;line-height:1.4;">สถานะว่าง</div><div style="font-size:12.5px;color:#9A8F7B;line-height:1.4;">Empty · ยังไม่มีบันทึก</div></div>
+      </div>
+      <div style="width:392px;height:812px;">
+        <dc-import name="WasteLog" embedded="true" initial-screen="home" empty-data="true" initial-view="mobile" lang="th" hint-size="392px,812px"></dc-import>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="width:30px;height:30px;border-radius:9px;background:#B0472C;color:#fff;font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;">05</span>
+        <div><div style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:17px;line-height:1.4;">ข้อผิดพลาด</div><div style="font-size:12.5px;color:#9A8F7B;line-height:1.4;">Error · โหลดข้อมูลไม่สำเร็จ</div></div>
+      </div>
+      <div style="width:392px;height:812px;">
+        <dc-import name="WasteLog" embedded="true" initial-screen="error" initial-view="mobile" lang="th" hint-size="392px,812px"></dc-import>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- desktop frame -->
+  <div style="margin-top:52px;display:flex;flex-direction:column;gap:16px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="width:30px;height:30px;border-radius:9px;background:#2B2620;color:#fff;font-family:'Baloo Thai 2',sans-serif;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;">06</span>
+      <div><div style="font-family:'Baloo Thai 2',sans-serif;font-weight:600;font-size:17px;line-height:1.4;">แดชบอร์ดหลังบ้าน (เดสก์ท็อป 1440)</div><div style="font-size:12.5px;color:#9A8F7B;line-height:1.4;">Back-office dashboard · KPI + ตารางบันทึกล่าสุด</div></div>
+    </div>
+    <div style="width:1240px;max-width:100%;">
+      <dc-import name="WasteLog" embedded="true" initial-view="desktop" initial-screen="summary" lang="th" hint-size="1240px,960px"></dc-import>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+</body>
+</html>
