@@ -32,13 +32,13 @@ https://github.com/papayiw-git/waste-log
 
 ## ภาพหน้าจอ
 
-![WasteLog design overview](screenshots/waste-log-design-overview.png)
+![WasteLog design overview](screenshots/waste-log-design-overview-th.png)
 
 | Direction A | Direction B |
 | --- | --- |
-| ![WasteLog Direction A mobile home](screenshots/waste-log-a-mobile-home.png) | ![WasteLog Direction B ranking](screenshots/waste-log-b-ranking.png) |
-| ![WasteLog Direction A log form](screenshots/waste-log-a-log-form.png) | ![WasteLog Direction B log form](screenshots/waste-log-b-log-form.png) |
-| ![WasteLog desktop table](screenshots/waste-log-a-desktop-table.png) | ![WasteLog desktop dashboard](screenshots/waste-log-desktop-dashboard.png) |
+| ![WasteLog Direction A mobile home](screenshots/waste-log-a-mobile-home-th.png) | ![WasteLog Direction B ranking](screenshots/waste-log-b-ranking-th.png) |
+| ![WasteLog Direction A log form](screenshots/waste-log-a-log-form-th.png) | ![WasteLog Direction B log form](screenshots/waste-log-b-log-form-th.png) |
+| ![WasteLog desktop table](screenshots/waste-log-a-desktop-table-th.png) | ![WasteLog desktop dashboard](screenshots/waste-log-desktop-dashboard-th.png) |
 
 ## ข้อจำกัด
 
